@@ -13,9 +13,6 @@ class BorrowingController extends Controller
 {
     /**
      * Display a listing of the borrowings.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
     {
@@ -43,7 +40,7 @@ class BorrowingController extends Controller
             // If admin, also search by member name
             if (Auth::user()->role === 'admin') {
                 $query->orWhereHas('member', function ($q) use ($search) {
-                    $q->where('full_name', 'like', "%{$search}%")
+                    $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
                 });
             }
@@ -62,129 +59,98 @@ class BorrowingController extends Controller
      * Show the form for borrowing a book.
      */
     public function create(Book $book)
-{
-    // Cek jika buku tersedia
-    if ($book->quantity_available <= 0) {
-        return redirect()->route('books.index')->with('error', 'This book is currently unavailable.');
+    {
+        if ($book->quantity_available <= 0) {
+            return redirect()->route('books.index')->with('error', 'Buku ini sedang tidak tersedia untuk dipinjam.');
+        }
+
+        return view('borrowings.create', compact('book'));
     }
-
-    return view('borrowings.confirm', compact('book'));
-}
-
 
     /**
      * Store a newly created borrowing in storage.
      */
     public function store(Request $request)
-{
-    // Validasi input untuk memastikan book_id valid
-    $validated = $request->validate([
-        'book_id' => 'required|exists:books,id',
-    ]);
-
-    // Ambil buku berdasarkan book_id yang terpilih
-    $book = Book::findOrFail($validated['book_id']);
-
-    // Cek apakah buku tersedia
-    if ($book->quantity_available < 1) {
-        return redirect()->back()->with('error', 'Book is not available.');
-    }
-
-    // Mulai transaksi untuk memastikan atomic operation
-    DB::beginTransaction();
-
-    try {
-        // Simpan data peminjaman buku
-        Borrowing::create([
-            'book_id' => $book->id,
-            'member_id' => Auth::id(),
-            'borrow_date' => Carbon::now(),
-            'due_date' => Carbon::now()->addDays(7), // Peminjaman 7 hari
-            'status' => 'borrowed',
+    {
+        $validated = $request->validate([
+            'book_id' => 'required|exists:books,id',
         ]);
 
-        // Kurangi jumlah buku yang tersedia
-        $book->update([
-            'quantity_available' => $book->quantity_available - 1
-        ]);
+        $book = Book::findOrFail($validated['book_id']);
 
-        // Commit transaksi
-        DB::commit();
+        if ($book->quantity_available < 1) {
+            return redirect()->back()->with('error', 'Stok buku habis.');
+        }
 
-        // Redirect ke halaman borrowings.index dengan pesan sukses
-        return redirect()->route('borrowings.index')->with('success', 'Book borrowed successfully.');
+        DB::beginTransaction();
 
-    } catch (\Exception $e) {
-        // Rollback transaksi jika terjadi kesalahan
-        DB::rollBack();
-        return redirect()->back()->with('error', 'An error occurred. Please try again later.');
+        try {
+            Borrowing::create([
+                'book_id' => $book->id,
+                'member_id' => Auth::id(),
+                'borrow_date' => Carbon::now(),
+                'due_date' => Carbon::now()->addDays(7),
+                'status' => 'borrowed',
+            ]);
+
+            $book->update([
+                'quantity_available' => $book->quantity_available - 1
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('borrowings.index')->with('success', 'Buku berhasil dipinjam.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Terjadi kesalahan saat memproses peminjaman.');
+        }
     }
-}
 
     /**
      * Show the form for editing the specified borrowing.
-     *
-     * @param  \App\Models\Borrowing  $borrowing
-     * @return \Illuminate\Http\Response
      */
     public function edit(Borrowing $borrowing)
     {
-        // Cek apakah user memiliki akses untuk mengedit
-        $this->authorize('update', $borrowing);
-        
         return view('borrowings.edit', compact('borrowing'));
     }
 
     /**
      * Update the specified borrowing in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Borrowing  $borrowing
-     * @return \Illuminate\Http\Response
      */
     public function update(Request $request, Borrowing $borrowing)
     {
-        // Cek apakah user memiliki akses untuk mengedit
-        $this->authorize('update', $borrowing);
-        
         $validated = $request->validate([
-            'due_date' => 'nullable|date|after:borrow_date',
+            'due_date' => 'nullable|date',
             'notes' => 'nullable|string|max:500',
         ]);
         
         $borrowing->update($validated);
         
         return redirect()->route('borrowings.index')
-            ->with('success', 'Borrowing details updated successfully.');
+            ->with('success', 'Data peminjaman berhasil diperbarui.');
     }
 
     /**
      * Return the borrowed book.
-     *
-     * @param  \App\Models\Borrowing  $borrowing
-     * @return \Illuminate\Http\Response
      */
     public function returnBook(Borrowing $borrowing)
     {
-        // Check if the borrowing is still in 'borrowed' status
         if ($borrowing->status !== 'borrowed') {
             return redirect()->route('borrowings.index')
-                ->with('error', 'This book has already been returned.');
+                ->with('error', 'Buku ini sudah dikembalikan sebelumnya.');
         }
         
-        // Check if user is authorized to return this book
         if (Auth::user()->role !== 'admin' && $borrowing->member_id !== Auth::id()) {
             return redirect()->route('borrowings.index')
-                ->with('error', 'You are not authorized to return this book.');
+                ->with('error', 'Anda tidak memiliki hak akses untuk mengembalikan peminjaman ini.');
         }
         
-        // Update the borrowing record
         $borrowing->update([
             'status' => 'returned',
             'return_date' => Carbon::now(),
         ]);
         
-        // Update book availability
         $book = Book::find($borrowing->book_id);
         if ($book) {
             $book->update([
@@ -193,7 +159,7 @@ class BorrowingController extends Controller
         }
         
         return redirect()->route('borrowings.index')
-            ->with('success', 'Book returned successfully.');
+            ->with('success', 'Buku berhasil dikembalikan.');
     }
 
     /**
@@ -204,12 +170,10 @@ class BorrowingController extends Controller
         $query = Borrowing::with('book')
             ->where('member_id', Auth::id());
 
-        // Filter by status if provided
         if ($request->filled('status') && in_array($request->status, ['borrowed', 'returned'])) {
             $query->where('status', $request->status);
         }
 
-        // Search functionality
         if ($request->filled('search')) {
             $search = $request->search;
             $query->whereHas('book', function ($q) use ($search) {
@@ -219,10 +183,8 @@ class BorrowingController extends Controller
             });
         }
 
-        // Order by most recent borrowings first
         $query->orderBy('borrow_date', 'desc');
 
-        // Paginate results
         $borrowings = $query->paginate(10);
 
         return view('borrowings.history', compact('borrowings'));

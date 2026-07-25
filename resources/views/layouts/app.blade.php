@@ -1,427 +1,336 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library System - @yield('title')</title>
-    <!-- Bootstrap CSS -->
+    <title>PustakaDigital - @yield('title', 'Sistem Perpustakaan')</title>
+
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter / Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Custom CSS Overrides -->
     <style>
         :root {
-            --primary: #0f172a;
-            --primary-soft: #1e293b;
-            --accent: #10b981;
-            --accent-hover: #059669;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --accent-color: #10b981;
             --bg-body: #f8fafc;
-            --card-border: rgba(241, 245, 249, 1);
-            --text-dark: #0f172a;
+            --sidebar-width: 250px;
+            --navbar-height: 64px;
+            --text-main: #1e293b;
             --text-muted: #64748b;
+            --border-color: #e2e8f0;
         }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-body);
-            color: var(--text-dark);
-            -webkit-font-smoothing: antialiased;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Top Navbar Customization */
+        /* Top Navbar */
         .navbar-custom {
+            height: var(--navbar-height);
             background-color: #ffffff;
-            border-bottom: 1px solid #f1f5f9;
-            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         }
 
-        .navbar-custom .navbar-brand {
-            color: var(--primary);
-            font-weight: 800;
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color) !important;
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
-        .navbar-custom .navbar-brand i {
-            color: var(--accent);
+        /* Layout Container */
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
         }
 
-        .navbar-custom .nav-link {
-            color: var(--text-muted);
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
-
-        .navbar-custom .nav-link:hover {
-            color: var(--accent);
-        }
-
-        /* Sidebar Styling */
+        /* Sidebar */
         .sidebar {
-            min-height: calc(100vh - 65px);
-            background-color: var(--primary);
-            color: #ffffff;
+            width: var(--sidebar-width);
+            background-color: #ffffff;
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+            min-height: calc(100vh - var(--navbar-height));
             padding: 1.5rem 1rem;
-            border-right: 1px solid var(--primary-soft);
         }
 
-        .sidebar .list-group-item {
-            background-color: transparent;
-            color: #94a3b8;
-            border: none;
-            border-radius: 0.75rem;
+        .sidebar-heading {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
             margin-bottom: 0.5rem;
-            padding: 0.75rem 1rem;
-            font-weight: 500;
+            padding-left: 0.75rem;
+        }
+
+        .nav-link-custom {
             display: flex;
             align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            color: var(--text-main);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
             transition: all 0.2s ease;
+            margin-bottom: 0.25rem;
         }
 
-        .sidebar .list-group-item i {
-            font-size: 1.1rem;
-            width: 24px;
-            color: #64748b;
-            transition: color 0.2s ease;
+        .nav-link-custom:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
         }
 
-        .sidebar .list-group-item:hover {
-            background-color: var(--primary-soft);
-            color: #ffffff;
-        }
-
-        .sidebar .list-group-item:hover i {
-            color: var(--accent);
-        }
-
-        .sidebar .list-group-item.active {
-            background-color: var(--accent);
-            color: var(--primary);
+        .nav-link-custom.active {
+            background-color: #e0e7ff;
+            color: var(--primary-color);
             font-weight: 600;
         }
 
-        .sidebar .list-group-item.active i {
-            color: var(--primary);
+        .nav-link-custom i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
         }
 
-        /* Content Area */
-        .content-wrapper {
-            padding: 2.25rem 2rem;
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            min-width: 0;
         }
 
-        /* Premium Card Styles */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        /* Cards */
         .card {
-            border: 1px solid var(--card-border);
-            border-radius: 1.25rem;
-            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            background: #ffffff;
-            overflow: hidden;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+            background-color: #ffffff;
+            margin-bottom: 1.5rem;
         }
 
         .card-header {
             background-color: #ffffff;
-            border-bottom: 1px solid #f1f5f9;
-            padding: 1.25rem 1.5rem;
-            font-weight: 700;
-            color: var(--primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top-left-radius: 0.75rem !important;
+            border-top-right-radius: 0.75rem !important;
         }
 
-        /* Buttons Redesign */
+        .card-body {
+            padding: 1.25rem;
+        }
+
+        /* Buttons */
         .btn-primary {
-            background-color: var(--accent);
-            border-color: var(--accent);
-            color: var(--primary);
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
             font-weight: 600;
-            border-radius: 0.75rem;
-            padding: 0.5rem 1.25rem;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
         }
 
-        .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
-            background-color: var(--accent-hover) !important;
-            border-color: var(--accent-hover) !important;
-            color: #ffffff !important;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
-        }
-
-        .btn-secondary {
-            border-radius: 0.75rem;
-            font-weight: 600;
-            padding: 0.5rem 1.25rem;
-        }
-
-        .btn-warning {
-            border-radius: 0.75rem;
-            font-weight: 600;
-            color: #ffffff !important;
-        }
-
-        .btn-danger {
-            border-radius: 0.75rem;
-            font-weight: 600;
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
         }
 
         .btn-success {
-            border-radius: 0.75rem;
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
             font-weight: 600;
-            padding: 0.5rem 1.25rem;
         }
 
-        /* Forms Styling */
-        .form-control, .form-select {
-            border-radius: 0.75rem;
-            border: 1px solid #cbd5e1;
-            padding: 0.625rem 1rem;
-            transition: all 0.2s ease;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-        }
-
-        /* Table Aesthetics */
+        /* Tables */
         .table {
-            color: var(--primary);
+            margin-bottom: 0;
         }
 
-        .table > :not(caption) > * > * {
-            padding: 1rem 1.25rem;
-            vertical-align: middle;
-            border-bottom-color: #f1f5f9;
-        }
-
-        .table-light {
-            background-color: #f8fafc;
-        }
-
-        .table-light th {
+        .table th {
             font-weight: 600;
-            color: var(--text-muted);
+            font-size: 0.85rem;
             text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
         }
 
-        /* Soft Badges */
-        .badge {
-            font-weight: 600;
-            padding: 0.35em 0.8em;
-            border-radius: 0.5rem;
-            font-size: 0.75rem;
-        }
-
-        .bg-success {
-            background-color: #ecfdf5 !important;
-            color: #047857 !important;
-        }
-
-        .bg-danger {
-            background-color: #fef2f2 !important;
-            color: #b91c1c !important;
-        }
-
-        .bg-warning {
-            background-color: #fffbeb !important;
-            color: #b45309 !important;
-        }
-
-        .bg-info {
-            background-color: #eff6ff !important;
-            color: #1d4ed8 !important;
-        }
-
-        /* Alerts Customization */
-        .alert {
-            border-radius: 0.75rem;
-            border: none;
-            padding: 1rem 1.25rem;
-        }
-
-        .alert-success {
-            background-color: #ecfdf5;
-            color: #065f46;
-        }
-
-        .alert-danger {
-            background-color: #fef2f2;
-            color: #991b1b;
+        .table td {
+            padding: 0.875rem 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
         }
 
         /* Footer */
-        footer {
-            background-color: #ffffff !important;
-            border-top: 1px solid #f1f5f9;
-            color: var(--text-muted) !important;
+        .footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 0;
+            margin-top: auto;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-align: center;
         }
     </style>
-    @yield('styles')
 </head>
 
 <body>
-    <!-- Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-light navbar-custom">
-        <div class="container-fluid">
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid px-4">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <i class="fas fa-book-open"></i>PustakaDigital
+                <i class="fas fa-book-open"></i> PustakaDigital
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-collapse navbar-nav ms-auto align-items-center gap-3">
                     @auth
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('books.*') ? 'active' : '' }}" href="{{ route('books.index') }}">Buku</a>
-                    </li>
-                    @if(auth()->user()->role == 'admin')
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('members.*') ? 'active' : '' }}" href="{{ route('members.index') }}">Anggota</a>
-                    </li>
-                    @endif
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('borrowings.*') && !request()->routeIs('borrowings.history') ? 'active' : '' }}" href="{{ route('borrowings.index') }}">Peminjaman</a>
-                    </li>
-                    @endauth
-                </ul>
-                <ul class="navbar-nav">
-                    @guest
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('login') }}">Masuk</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('register') }}">Daftar</a>
-                    </li>
-                    @else
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                            <div class="h-8 w-8 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-800 font-semibold" style="width: 32px; height: 32px; font-size: 0.85rem;">
-                                {{ substr(Auth::user()->name, 0, 2) }}
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 font-weight-semibold text-dark" href="#" role="button" data-bs-toggle="dropdown">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-center font-weight-bold" style="width: 32px; height: 32px; font-size: 0.85rem; line-height: 32px; text-align: center;">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </div>
-                            <span class="fw-semibold text-dark">{{ Auth::user()->full_name ?? Auth::user()->name }}</span>
+                            <span>{{ Auth::user()->name }}</span>
+                            <span class="badge bg-secondary text-capitalize" style="font-size: 0.7rem;">{{ Auth::user()->role }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="border-radius: 0.75rem;">
-                            <li><span class="dropdown-header">Peran: {{ ucfirst(Auth::user()->role) }}</span></li>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user me-2 text-muted"></i> Profil Saya</a></li>
+                            <li><hr class="dropdown-divider"></li>
                             <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <form action="{{ route('logout') }}" method="POST">
+                                <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
-                                        <i class="fas fa-sign-out-alt"></i> Keluar
-                                    </button>
+                                    <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt me-2"></i> Keluar</button>
                                 </form>
                             </li>
                         </ul>
                     </li>
-                    @endguest
+                    @else
+                    <li class="nav-item">
+                        <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm me-2">Masuk</a>
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm">Daftar</a>
+                    </li>
+                    @endauth
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container-fluid">
-        <div class="row">
-            @auth
-            <!-- Sidebar (only for authenticated users) -->
-            <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
-                <div class="list-group">
-                    <a href="{{ route('dashboard') }}" class="list-group-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                    </a>
-                    <a href="{{ route('books.index') }}" class="list-group-item {{ request()->routeIs('books.*') ? 'active' : '' }}">
-                        <i class="fas fa-book me-2"></i>Buku
-                    </a>
-                    @if(auth()->user()->role == 'admin')
-                    <a href="{{ route('members.index') }}" class="list-group-item {{ request()->routeIs('members.*') ? 'active' : '' }}">
-                        <i class="fas fa-users me-2"></i>Anggota
-                    </a>
-                    @endif
-                    <a href="{{ route('borrowings.index') }}" class="list-group-item {{ request()->routeIs('borrowings.*') && !request()->routeIs('borrowings.history') ? 'active' : '' }}">
-                        <i class="fas fa-exchange-alt me-2"></i>Peminjaman
-                    </a>
-                    @if(auth()->user()->role == 'member')
-                    <a href="{{ route('borrowings.history') }}" class="list-group-item {{ request()->routeIs('borrowings.history') ? 'active' : '' }}">
-                        <i class="fas fa-history me-2"></i>Riwayat Saya
-                    </a>
-                    @endif
-                </div>
+    <!-- Main Wrapper -->
+    <div class="layout-wrapper">
+        @auth
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-none d-md-block">
+            <div class="sidebar-heading">Menu Utama</div>
+            <a href="{{ route('dashboard') }}" class="nav-link-custom {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="{{ route('books.index') }}" class="nav-link-custom {{ request()->routeIs('books.*') ? 'active' : '' }}">
+                <i class="fas fa-book"></i> Katalog Buku
+            </a>
+            <a href="{{ route('borrowings.index') }}" class="nav-link-custom {{ request()->routeIs('borrowings.*') && !request()->routeIs('borrowings.history') ? 'active' : '' }}">
+                <i class="fas fa-exchange-alt"></i> Peminjaman
+            </a>
+
+            @if(Auth::user()->role == 'admin')
+            <div class="sidebar-heading mt-4">Manajemen</div>
+            <a href="{{ route('members.index') }}" class="nav-link-custom {{ request()->routeIs('members.*') ? 'active' : '' }}">
+                <i class="fas fa-users"></i> Data Anggota
+            </a>
+            @endif
+
+            @if(Auth::user()->role == 'member')
+            <div class="sidebar-heading mt-4">Saya</div>
+            <a href="{{ route('borrowings.history') }}" class="nav-link-custom {{ request()->routeIs('borrowings.history') ? 'active' : '' }}">
+                <i class="fas fa-history"></i> Riwayat Saya
+            </a>
+            @endif
+        </aside>
+        @endauth
+
+        <!-- Main Content View -->
+        <main class="main-content">
+            @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 content-wrapper">
-                @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                @endif
+            @endif
 
-                @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                @endif
+            @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i> {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            @endif
 
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-4 border-bottom">
-                    <h1 class="h2 fw-bold text-slate-800">@yield('page-title')</h1>
-                    <div class="btn-toolbar mb-2 mb-md-0">
-                        @yield('page-actions')
-                    </div>
-                </div>
+            <div class="page-header">
+                <h1 class="page-title">@yield('page-title')</h1>
+                <div>@yield('page-actions')</div>
+            </div>
 
-                @yield('content')
-                {{ $slot ?? '' }}
-            </main>
-            @else
-            <!-- Content for non-authenticated users -->
-            <main class="col-12 px-5 py-4">
-                @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                @endif
-
-                @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-                @endif
-
-                @yield('content')
-                {{ $slot ?? '' }}
-            </main>
-            @endauth
-        </div>
+            @yield('content')
+            {{ $slot ?? '' }}
+        </main>
     </div>
 
     <!-- Footer -->
-    <footer class="text-center py-4 mt-auto">
-        <div class="container">
-            <p class="mb-0 text-slate-500">PustakaDigital &copy; {{ date('Y') }} - Sistem Manajemen Perpustakaan</p>
+    <footer class="footer">
+        <div class="container-fluid">
+            <p class="mb-0">&copy; {{ date('Y') }} PustakaDigital — Sistem Manajemen Perpustakaan Digital</p>
         </div>
     </footer>
 
-    <!-- Bootstrap JS -->
+    <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Optional JavaScript -->
     @yield('scripts')
 </body>
 

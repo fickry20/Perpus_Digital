@@ -16,7 +16,7 @@ return new class extends Migration
         $table->string('isbn')->unique();
         $table->string('title');
         $table->string('author');
-        $table->year('year_published');
+        $table->integer('year_published');
         $table->integer('quantity_available');
         $table->timestamps();
     });

@@ -29,7 +29,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'login' => ['required', 'string'],
+            'login' => ['nullable', 'string'],
+            'email' => ['nullable', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -43,8 +44,16 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $user = User::where('email', $this->login)
-                    ->orWhere('username', $this->login)
+        $loginInput = $this->input('login') ?? $this->input('email');
+
+        if (!$loginInput) {
+            throw ValidationException::withMessages([
+                'login' => 'Email atau username wajib diisi.',
+            ]);
+        }
+
+        $user = User::where('email', $loginInput)
+                    ->orWhere('username', $loginInput)
                     ->first();
 
         if (!$user || !Hash::check($this->password, $user->password)) {
@@ -52,6 +61,7 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'login' => trans('auth.failed'),
+                'email' => trans('auth.failed'),
             ]);
         }
 
@@ -88,6 +98,7 @@ class LoginRequest extends FormRequest
      */
     private function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('login')).'|'.$this->ip());
+        $loginInput = $this->input('login') ?? $this->input('email') ?? '';
+        return Str::transliterate(Str::lower($loginInput).'|'.$this->ip());
     }
 }

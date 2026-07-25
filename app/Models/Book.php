@@ -15,7 +15,16 @@ class Book extends Model
         'author',
         'year_published',
         'quantity_available',
+        'category_id',
     ];
+
+    /**
+     * Get the category that the book belongs to.
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 
     /**
      * Get the borrowings for the book.

@@ -3,38 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
     public function index(Request $request)
-{
-    $search = $request->get('search');
-    
-    // Menggunakan query untuk pencarian dan paginasi
-    $books = Book::when($search, function ($query, $search) {
-        return $query->where('title', 'like', "%$search%")
-                     ->orWhere('author', 'like', "%$search%")
-                     ->orWhere('isbn', 'like', "%$search%");
-    })->paginate(10);
+    {
+        $search = $request->get('search');
+        $categoryId = $request->get('category_id');
 
-    return view('books.index', compact('books'));
-}
+        $books = Book::with('category')
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%$search%")
+                      ->orWhere('author', 'like', "%$search%")
+                      ->orWhere('isbn', 'like', "%$search%");
+                });
+            })
+            ->when($categoryId, function ($query, $categoryId) {
+                return $query->where('category_id', $categoryId);
+            })
+            ->paginate(10);
 
+        $categories = Category::withCount('books')->get();
+
+        return view('books.index', compact('books', 'categories'));
+    }
 
     public function create()
     {
-        return view('books.create');
+        $categories = Category::all();
+        return view('books.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'isbn' => 'required',
-            'title' => 'required',
-            'author' => 'required',
-            'year_published' => 'required|digits:4|integer',
-            'quantity_available' => 'required|integer',
+            'isbn' => 'required|unique:books,isbn',
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'year_published' => 'required|integer',
+            'quantity_available' => 'required|integer|min:0',
+            'category_id' => 'nullable|exists:categories,id',
         ]);
 
         Book::create($request->all());
@@ -49,17 +60,19 @@ class BookController extends Controller
 
     public function edit(Book $book)
     {
-        return view('books.edit', compact('book'));
+        $categories = Category::all();
+        return view('books.edit', compact('book', 'categories'));
     }
 
     public function update(Request $request, Book $book)
     {
         $request->validate([
-            'isbn' => 'required',
-            'title' => 'required',
-            'author' => 'required',
-            'year_published' => 'required|digits:4|integer',
-            'quantity_available' => 'required|integer',
+            'isbn' => 'required|unique:books,isbn,' . $book->id,
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'year_published' => 'required|integer',
+            'quantity_available' => 'required|integer|min:0',
+            'category_id' => 'nullable|exists:categories,id',
         ]);
 
         $book->update($request->all());
